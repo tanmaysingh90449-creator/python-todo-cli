@@ -10,6 +10,8 @@ or extra packages needed.
 - List all tasks with their status (`[ ]` pending, `[x]` done)
 - Mark a task as done by its id
 - Delete a task by its id
+- Clear all completed tasks at once with `clear`
+- Empty or whitespace-only task titles are rejected
 - Persistent storage in a human-readable `todos.json` file
 - Custom storage file path with `--file`
 
@@ -22,8 +24,9 @@ or extra packages needed.
 
 ```
 python-todo-cli/
-├── todo.py     # complete program
-└── todos.json  # created automatically on first use
+├── todo.py       # complete program
+├── test_todo.py  # unit tests
+└── todos.json    # created automatically on first use
 ```
 
 ## How to Run
@@ -43,6 +46,15 @@ python todo.py done 1
 
 # Delete task 2
 python todo.py delete 2
+
+# Remove every completed task at once
+python todo.py clear
+```
+
+## Tests
+
+```bash
+python -m unittest test_todo
 ```
 
 ## Example

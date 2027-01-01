@@ -6,6 +6,7 @@ Usage examples:
     python todo.py list
     python todo.py done 1
     python todo.py delete 1
+    python todo.py clear
 """
 
 import argparse
@@ -40,9 +41,20 @@ def next_id(tasks):
 
 
 def add_task(tasks, title):
+    title = title.strip()
+    if not title:
+        raise ValueError("Task title cannot be empty.")
     task = {"id": next_id(tasks), "title": title, "done": False}
     tasks.append(task)
     return task
+
+
+def clear_completed(tasks):
+    """Remove every completed task in place; return how many were removed."""
+    remaining = [task for task in tasks if not task["done"]]
+    removed = len(tasks) - len(remaining)
+    tasks[:] = remaining
+    return removed
 
 
 def find_task(tasks, task_id):
@@ -54,7 +66,11 @@ def find_task(tasks, task_id):
 
 def cmd_add(args):
     tasks = load_tasks(args.file)
-    task = add_task(tasks, args.title)
+    try:
+        task = add_task(tasks, args.title)
+    except ValueError as exc:
+        print(exc)
+        sys.exit(1)
     save_tasks(args.file, tasks)
     print(f"Added task #{task['id']}: {task['title']}")
 
@@ -93,6 +109,16 @@ def cmd_delete(args):
     print(f"Deleted: #{task['id']}  {task['title']}")
 
 
+def cmd_clear(args):
+    tasks = load_tasks(args.file)
+    removed = clear_completed(tasks)
+    if removed == 0:
+        print("No completed tasks to clear.")
+        return
+    save_tasks(args.file, tasks)
+    print(f"Cleared {removed} completed task(s).")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Command-line to-do list manager")
     parser.add_argument(
@@ -115,6 +141,9 @@ def main(argv=None):
     p_delete = subparsers.add_parser("delete", help="Delete a task")
     p_delete.add_argument("id", type=int, help="Task id")
     p_delete.set_defaults(func=cmd_delete)
+
+    p_clear = subparsers.add_parser("clear", help="Remove all completed tasks")
+    p_clear.set_defaults(func=cmd_clear)
 
     args = parser.parse_args(argv)
     args.func(args)
